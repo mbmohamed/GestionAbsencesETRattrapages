@@ -1,0 +1,70 @@
+package tn.enicarthage.absencemanagement.administration.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import tn.enicarthage.absencemanagement.administration.model.EmploiTempsRowsDTO;
+import tn.enicarthage.absencemanagement.administration.model.SeanceInfo;
+import tn.enicarthage.absencemanagement.enseignants.model.Aceptee;
+import tn.enicarthage.absencemanagement.etudiants.model.jour;
+
+@ExtendWith(MockitoExtension.class)
+class SeanceDispoENSERVICETest {
+
+    @Mock
+    private EmploiTempsService emploiService;
+    @Mock
+    private SeanceService seanceService;
+    @Mock
+    private RattrapageService rattrapageService;
+
+    @InjectMocks
+    private SeanceDispoENSERVICE sut;
+
+    @Test
+    void fetchTimetable_returns_only_unwanted_date_for_rattrapage_of_given_teacher() {
+        LocalDate start = LocalDate.of(2025, 10, 20); // Monday
+        LocalDate end = LocalDate.of(2025, 10, 26);
+        LocalDate rattDate = start;
+
+        EmploiTempsRowsDTO row = new EmploiTempsRowsDTO(
+                jour.LUNDI,
+                null,
+                null,
+                null,
+                Integer.valueOf(5), // seance1 present
+                null,
+                null,
+                null,
+                null
+        );
+
+        when(emploiService.getAllRows()).thenReturn(List.of(row));
+        when(seanceService.IsRattrappage(5)).thenReturn(new SeanceInfo(Aceptee.oui, 42L, null));
+        when(rattrapageService.getDateAffRatt(5)).thenReturn(rattDate);
+
+        Map<DayOfWeek, Map<Integer, List<LocalDate>>> result = sut.fetchTimetable(start, end, 42L);
+
+        assertTrue(result.containsKey(DayOfWeek.MONDAY));
+        Map<Integer, List<LocalDate>> monday = result.get(DayOfWeek.MONDAY);
+        assertTrue(monday.containsKey(1) || monday.containsKey(5));
+        // Since the code puts the slot under the numeric seance key (5) we expect key 5
+        assertTrue(monday.containsKey(5));
+        List<LocalDate> dates = monday.get(5);
+        assertEquals(1, dates.size());
+        assertEquals(rattDate, dates.get(0));
+    }
+}
+

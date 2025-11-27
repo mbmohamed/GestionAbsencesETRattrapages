@@ -1,0 +1,76 @@
+package tn.enicarthage.absencemanagement.administration.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import tn.enicarthage.absencemanagement.administration.model.EmploiTempsRowsDTO;
+import tn.enicarthage.absencemanagement.administration.model.SeanceInfo;
+import tn.enicarthage.absencemanagement.enseignants.model.Aceptee;
+import tn.enicarthage.absencemanagement.etudiants.model.jour;
+
+@ExtendWith(MockitoExtension.class)
+class SeanceDispoETSERVICETest {
+
+    @Mock
+    private EmploiTempsService emploiService;
+    @Mock
+    private SeanceService seanceService;
+    @Mock
+    private RattrapageService rattrapageService;
+
+    @InjectMocks
+    private SeanceDispoETSERVICE sut;
+
+    @Test
+    void fetchTimetable_excludes_rattrapage_date_and_includes_null_slots() {
+        // Arrange
+        LocalDate start = LocalDate.of(2025, 10, 20); // Monday
+        LocalDate end = LocalDate.of(2025, 10, 26);
+
+        // Create one EmploiTempsRowsDTO: lundi avec seance1 null et seance2 = 10
+        EmploiTempsRowsDTO row = new EmploiTempsRowsDTO(
+                jour.LUNDI,
+                null,
+                null,
+                null,
+                null, // seance1 null -> doit etre libre (disponible)
+                Integer.valueOf(10), // seance2 est un rattrapage
+                null,
+                null,
+                null
+        );
+
+        when(emploiService.getTimetableRows(any(), any(), any())).thenReturn(List.of(row));
+
+        // seance 10 is an accepted rattrapage and its assigned date is the Monday
+        when(seanceService.IsRattrappage(10)).thenReturn(new SeanceInfo(Aceptee.oui, 1L, null));
+        when(rattrapageService.getDateAffRatt(10)).thenReturn(start);
+
+        // Act
+        Map<DayOfWeek, Map<Integer, List<LocalDate>>> result = sut.fetchTimetable(null, null, null, start, end);
+
+        // Assert
+        assertTrue(result.containsKey(DayOfWeek.MONDAY));
+        Map<Integer, List<LocalDate>> mondayMap = result.get(DayOfWeek.MONDAY);
+        // seance1 doit etre present car il est null dans l'emploi du temps (disponible)
+        assertTrue(mondayMap.containsKey(1));
+        List<LocalDate> datesForSeance1 = mondayMap.get(1);
+        assertEquals(1, datesForSeance1.size());
+        assertEquals(start, datesForSeance1.get(0));
+        // seance2 was a rattrapage on the same date and should have been filtered out (so not present)
+        assertFalse(mondayMap.containsKey(2));
+    }
+}
+

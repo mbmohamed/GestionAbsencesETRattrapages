@@ -1,0 +1,415 @@
+package tn.enicarthage.absencemanagement.administration.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import tn.enicarthage.absencemanagement.administration.model.AbsenceDTO;
+import tn.enicarthage.absencemanagement.administration.service.AbsenceService;
+import tn.enicarthage.absencemanagement.enseignants.model.*;
+
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.hamcrest.Matchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/**
+ * Tests unitaires pour AbsenceController avec MockMvc
+ * 
+ * Tests couvrant tous les endpoints REST:
+ * - GET /api/admin/pending_absences
+ * - GET /api/admin/processed_absences
+ * - GET /api/etudiant/accepted_absences
+ * - POST /api/enseignant/creerAbs
+ * - GET /api/absences?enseignantId={id}
+ * - POST /api/admin/absences/respond
+ */
+@WebMvcTest(controllers = AbsenceController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class)
+@AutoConfigureMockMvc(addFilters = false)
+@DisplayName("Tests Unitaires - AbsenceController")
+class AbsenceControllerTest {
+
+        @Autowired
+        private MockMvc mockMvc;
+
+        @Autowired
+        private ObjectMapper objectMapper;
+
+        @MockitoBean
+        private AbsenceService absenceService;
+
+        // ========== TEST DATA ==========
+        private static final Long ABSENCE_ID = 1L;
+        private static final Long ENSEIGNANT_ID = 100L;
+        private static final LocalDate DATE_DEBUT = LocalDate.of(2025, 11, 27);
+        private static final LocalDate DATE_FIN = LocalDate.of(2025, 11, 29);
+
+        private AbsenceDTO absenceDTO;
+        private AbsenceDTOENS absenceDTOENS;
+        private NewAbsenceRequest validRequest;
+
+        @BeforeEach
+        void setUp() {
+                // DTO pour les endpoints admin/etudiant
+                absenceDTO = new AbsenceDTO(
+                                ABSENCE_ID,
+                                Date.valueOf(DATE_DEBUT),
+                                Date.valueOf(DATE_FIN),
+                                numSeance.S1,
+                                numSeance.S2,
+                                null,
+                                ENSEIGNANT_ID,
+                                "Dupont",
+                                "Jean",
+                                "Professeur",
+                                "0612345678",
+                                0);
+
+                // DTO pour l'endpoint enseignant
+                absenceDTOENS = new AbsenceDTOENS(
+                                ABSENCE_ID,
+                                DATE_DEBUT,
+                                DATE_FIN,
+                                numSeance.S1,
+                                numSeance.S2,
+                                null,
+                                null);
+
+                // Requête valide pour création
+                validRequest = new NewAbsenceRequest();
+                validRequest.setDateDebut(DATE_DEBUT);
+                validRequest.setDateFin(DATE_FIN);
+                validRequest.setSeanceDebut(numSeance.S1);
+                validRequest.setSeanceFin(numSeance.S2);
+                validRequest.setEnseignantId(ENSEIGNANT_ID);
+        }
+
+        // ========================================
+        // TESTS: GET /api/admin/pending_absences
+        // ========================================
+
+        @Test
+        @DisplayName("GET /api/admin/pending_absences - Devrait retourner la liste des absences en attente")
+        void testGetAllAbsences_Success() throws Exception {
+                // ARRANGE
+                List<AbsenceDTO> absenceList = Arrays.asList(absenceDTO);
+                when(absenceService.getAllAbsences()).thenReturn(absenceList);
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/admin/pending_absences")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$", hasSize(1)))
+                                .andExpect(jsonPath("$[0].id").value(ABSENCE_ID))
+                                .andExpect(jsonPath("$[0].enseignantNom").value("Dupont"))
+                                .andExpect(jsonPath("$[0].enseignantPrenom").value("Jean"))
+                                .andExpect(jsonPath("$[0].acceptee").isEmpty());
+
+                verify(absenceService, times(1)).getAllAbsences();
+        }
+
+        @Test
+        @DisplayName("GET /api/admin/pending_absences - Devrait retourner une liste vide")
+        void testGetAllAbsences_EmptyList() throws Exception {
+                // ARRANGE
+                when(absenceService.getAllAbsences()).thenReturn(Collections.emptyList());
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/admin/pending_absences"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$", hasSize(0)));
+
+                verify(absenceService).getAllAbsences();
+        }
+
+        // ========================================
+        // TESTS: GET /api/admin/processed_absences
+        // ========================================
+
+        @Test
+        @DisplayName("GET /api/admin/processed_absences - Devrait retourner les absences traitées")
+        void testGetAllProcessedAbsences_Success() throws Exception {
+                // ARRANGE
+                absenceDTO = new AbsenceDTO(
+                                ABSENCE_ID,
+                                Date.valueOf(DATE_DEBUT),
+                                Date.valueOf(DATE_FIN),
+                                numSeance.S1,
+                                numSeance.S2,
+                                Aceptee.oui,
+                                ENSEIGNANT_ID,
+                                "Dupont",
+                                "Jean",
+                                "Professeur",
+                                "0612345678",
+                                1);
+                List<AbsenceDTO> absenceList = Arrays.asList(absenceDTO);
+                when(absenceService.getAllProcessedAbsences()).thenReturn(absenceList);
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/admin/processed_absences"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$", hasSize(1)))
+                                .andExpect(jsonPath("$[0].acceptee").value("oui"))
+                                .andExpect(jsonPath("$[0].nbAbsences").value(1));
+
+                verify(absenceService).getAllProcessedAbsences();
+        }
+
+        // ========================================
+        // TESTS: GET /api/etudiant/accepted_absences
+        // ========================================
+
+        @Test
+        @DisplayName("GET /api/etudiant/accepted_absences - Devrait retourner les absences acceptées")
+        void testGetAllAcceptedAbs_Success() throws Exception {
+                // ARRANGE
+                absenceDTO = new AbsenceDTO(
+                                ABSENCE_ID,
+                                Date.valueOf(DATE_DEBUT),
+                                Date.valueOf(DATE_FIN),
+                                numSeance.S1,
+                                numSeance.S2,
+                                Aceptee.oui,
+                                ENSEIGNANT_ID,
+                                "Dupont",
+                                "Jean",
+                                "Professeur",
+                                "0612345678",
+                                1);
+                List<AbsenceDTO> absenceList = Arrays.asList(absenceDTO);
+                when(absenceService.getAllAcceptedAbs()).thenReturn(absenceList);
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/etudiant/accepted_absences"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].acceptee").value("oui"));
+
+                verify(absenceService).getAllAcceptedAbs();
+        }
+
+        // ========================================
+        // TESTS: POST /api/enseignant/creerAbs
+        // ========================================
+
+        @Test
+        @DisplayName("POST /api/enseignant/creerAbs - Devrait créer une absence avec succès")
+        void testCreateAbsence_Success() throws Exception {
+                // ARRANGE
+                when(absenceService.createAbsence(any(NewAbsenceRequest.class))).thenReturn(ABSENCE_ID);
+
+                String requestJson = objectMapper.writeValueAsString(validRequest);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/enseignant/creerAbs")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestJson))
+                                .andExpect(status().isCreated())
+                                .andExpect(header().string("Location", containsString("/api/absence/" + ABSENCE_ID)))
+                                .andExpect(content().string(ABSENCE_ID.toString()));
+
+                verify(absenceService).createAbsence(any(NewAbsenceRequest.class));
+        }
+
+        @Test
+        @DisplayName("POST /api/enseignant/creerAbs - Devrait gérer l'erreur enseignant introuvable")
+        void testCreateAbsence_EnseignantNotFound() throws Exception {
+                // ARRANGE
+                when(absenceService.createAbsence(any(NewAbsenceRequest.class)))
+                                .thenThrow(new IllegalArgumentException("Enseignant introuvable : " + ENSEIGNANT_ID));
+
+                String requestJson = objectMapper.writeValueAsString(validRequest);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/enseignant/creerAbs")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestJson))
+                                .andExpect(status().is4xxClientError());
+
+                verify(absenceService).createAbsence(any(NewAbsenceRequest.class));
+        }
+
+        @Test
+        @DisplayName("POST /api/enseignant/creerAbs - Devrait rejeter une requête avec corps vide")
+        void testCreateAbsence_EmptyBody() throws Exception {
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/enseignant/creerAbs")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                                .andExpect(status().is4xxClientError());
+
+                verify(absenceService, never()).createAbsence(any());
+        }
+
+        // ========================================
+        // TESTS: GET /api/absences?enseignantId={id}
+        // ========================================
+
+        @Test
+        @DisplayName("GET /api/absences - Devrait retourner les absences d'un enseignant")
+        void testListByEnseignant_Success() throws Exception {
+                // ARRANGE
+                List<AbsenceDTOENS> absenceList = Arrays.asList(absenceDTOENS);
+                when(absenceService.getByEnseignant(ENSEIGNANT_ID)).thenReturn(absenceList);
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/absences")
+                                .param("enseignantId", ENSEIGNANT_ID.toString()))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$", hasSize(1)))
+                                .andExpect(jsonPath("$[0].id").value(ABSENCE_ID))
+                                .andExpect(jsonPath("$[0].dateDebut").value(DATE_DEBUT.toString()))
+                                .andExpect(jsonPath("$[0].dateFin").value(DATE_FIN.toString()));
+
+                verify(absenceService).getByEnseignant(ENSEIGNANT_ID);
+        }
+
+        @Test
+        @DisplayName("GET /api/absences - Devrait retourner une liste vide si enseignant sans absences")
+        void testListByEnseignant_EmptyList() throws Exception {
+                // ARRANGE
+                when(absenceService.getByEnseignant(ENSEIGNANT_ID)).thenReturn(Collections.emptyList());
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/absences")
+                                .param("enseignantId", ENSEIGNANT_ID.toString()))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$", hasSize(0)));
+
+                verify(absenceService).getByEnseignant(ENSEIGNANT_ID);
+        }
+
+        @Test
+        @DisplayName("GET /api/absences - Devrait gérer l'absence du paramètre enseignantId")
+        void testListByEnseignant_MissingParameter() throws Exception {
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/absences"))
+                                .andExpect(status().is4xxClientError());
+
+                verify(absenceService, never()).getByEnseignant(any());
+        }
+
+        // ========================================
+        // TESTS: POST /api/admin/absences/respond
+        // ========================================
+
+        @Test
+        @DisplayName("POST /api/admin/absences/respond - Devrait accepter une absence")
+        void testRespondToAbsence_Accept() throws Exception {
+                // ARRANGE
+                doNothing().when(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.oui);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("absenceId", ABSENCE_ID.toString())
+                                .param("acceptee", "oui"))
+                                .andExpect(status().isNoContent());
+
+                verify(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.oui);
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/absences/respond - Devrait refuser une absence")
+        void testRespondToAbsence_Reject() throws Exception {
+                // ARRANGE
+                doNothing().when(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.non);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("absenceId", ABSENCE_ID.toString())
+                                .param("acceptee", "non"))
+                                .andExpect(status().isNoContent());
+
+                verify(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.non);
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/absences/respond - Devrait gérer absence introuvable")
+        void testRespondToAbsence_NotFound() throws Exception {
+                // ARRANGE
+                doThrow(new IllegalArgumentException("Absence introuvable : 999"))
+                                .when(absenceService).updateAbsenceAcceptee(999L, Aceptee.oui);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("absenceId", "999")
+                                .param("acceptee", "oui"))
+                                .andExpect(status().is4xxClientError());
+
+                verify(absenceService).updateAbsenceAcceptee(999L, Aceptee.oui);
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/absences/respond - Devrait gérer enseignant non associé")
+        void testRespondToAbsence_NoEnseignant() throws Exception {
+                // ARRANGE
+                doThrow(new IllegalStateException("Enseignant non associé à l'absence"))
+                                .when(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.oui);
+
+                // ACT & ASSERT
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("absenceId", ABSENCE_ID.toString())
+                                .param("acceptee", "oui"))
+                                .andExpect(status().is5xxServerError());
+
+                verify(absenceService).updateAbsenceAcceptee(ABSENCE_ID, Aceptee.oui);
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/absences/respond - Devrait gérer les paramètres manquants")
+        void testRespondToAbsence_MissingParameters() throws Exception {
+                // ACT & ASSERT - Manque acceptee
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("absenceId", ABSENCE_ID.toString()))
+                                .andExpect(status().is4xxClientError());
+
+                // ACT & ASSERT - Manque absenceId
+                mockMvc.perform(post("/api/admin/absences/respond")
+                                .param("acceptee", "oui"))
+                                .andExpect(status().is4xxClientError());
+
+                verify(absenceService, never()).updateAbsenceAcceptee(any(), any());
+        }
+
+        // ========================================
+        // TESTS: Vérification des Types de Contenu
+        // ========================================
+
+        @Test
+        @DisplayName("Devrait retourner JSON pour tous les endpoints GET")
+        void testContentTypeJson() throws Exception {
+                // ARRANGE
+                when(absenceService.getAllAbsences()).thenReturn(Collections.emptyList());
+                when(absenceService.getAllProcessedAbsences()).thenReturn(Collections.emptyList());
+                when(absenceService.getAllAcceptedAbs()).thenReturn(Collections.emptyList());
+                when(absenceService.getByEnseignant(any())).thenReturn(Collections.emptyList());
+
+                // ACT & ASSERT
+                mockMvc.perform(get("/api/admin/pending_absences"))
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+
+                mockMvc.perform(get("/api/admin/processed_absences"))
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+
+                mockMvc.perform(get("/api/etudiant/accepted_absences"))
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+
+                mockMvc.perform(get("/api/absences").param("enseignantId", "1"))
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+        }
+}

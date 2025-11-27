@@ -1,0 +1,97 @@
+numero,priorite,affectee_a,description,cas_de_test,resultat_attendu,technique,automatable,tags,temps_estime_min,category,niveau,type
+"--- TECHNIQUES STATIQUES (Phase 1) ---",,,,,,,,,,,
+TC-STATIC-REV-01,Haute,,REVUE - Inspection Formelle du module d'Authentification,"1. Le modérateur organise la session d'inspection.
+2. Les inspecteurs (Sécurité, QA, Dev) analysent le code et la logique en amont.
+3. Les défauts sont loggés de manière formelle pendant la session.","Une liste de défauts potentiels (ex: 'Le JWT n'a pas de date d'expiration') est documentée pour correction.",Inspection Formelle,Non,"statique,revue,securite",120,Authentification,Système,Structurel
+TC-STATIC-REV-02,Moyenne,,REVUE - Relecture Technique (Walkthrough) de la conception de l'API","1. Le Développeur Lead présente l'architecture de l'API (endpoints, modèles de données).
+2. L'équipe (Architecte, Testeur) pose des questions pour valider la logique.","Le compte-rendu de la relecture valide la conception ou liste les points à améliorer.",Relecture Technique,Non,"statique,revue,api",60,Conception,Intégration,Structurel
+TC-STATIC-ANL-01,Moyenne,,ANALYSE STATIQUE - Exécution de l'analyseur de code sur le backend,"1. Intégrer SonarQube dans le pipeline de CI/CD.
+2. Lancer l'analyse sur le code source du backend.
+3. Analyser le rapport pour les 'code smells', vulnérabilités et la couverture de code par les tests unitaires.","Le build échoue si la qualité du code est en dessous du seuil défini (ex: pas de vulnérabilité critique).",Analyse Statique,Oui,"statique,qualite_code,ci-cd",15,Qualité,Unitaire,Structurel
+"--- NIVEAU: UNITAIRE (Phase 2 - Dynamique) ---",,,,,,,,,,,
+TC-UT-FCT-01,Haute,,UT-FCT - Unitaire - Fonctionnel — Test de la logique métier de validation de créneau,"1. Appeler la fonction `validateSlot(slot)` avec un créneau valide (salle et enseignant libres).
+2. Appeler la fonction avec un créneau où la salle est occupée.","1. La fonction retourne `true`.
+2. La fonction retourne `false`.",Boîte Blanche,Oui,"unitaire,logique_metier,fonctionnel",10,Gestion Salles,Unitaire,Fonctionnel
+TC-UT-STR-01,Moyenne,,UT-STR - Unitaire - Structurel — Atteindre 100% de couverture d'instructions","1. Exécuter la suite de tests unitaires pour le service de notifications.
+2. Générer un rapport de couverture.
+3. S'assurer que chaque ligne de code de la fonction `sendNotification()` a été exécutée.","Le rapport de couverture indique 100% pour la 'Instruction Coverage'.",Couverture des instructions,Oui,"unitaire,couverture_code,structurel",20,Notification,Unitaire,Structurel
+TC-UT-STR-02,Moyenne,,UT-STR - Unitaire - Structurel — Atteindre 100% de couverture de conditions/décisions","1. Écrire des tests pour la fonction `isRoomAvailable(room, time)`.
+2. Un test pour le cas `if (isBooked)` est vrai.
+3. Un test pour le cas `if (isBooked)` est faux.","Le rapport de couverture indique 100% pour la 'Branch/Decision Coverage'.",Couverture des conditions/décisions,Oui,"unitaire,couverture_code,structurel",20,Gestion Salles,Unitaire,Structurel
+TC-UT-NF-01,Basse,,UT-NF - Unitaire - Non-Fonctionnel — Performance d'un algorithme de recherche","1. Mesurer le temps d'exécution de la fonction `findAvailableSlots()` avec un grand volume de données (mock).","Le temps d'exécution de la fonction reste en dessous d'un seuil défini (ex: 50ms).",Test de performance unitaire,Oui,"unitaire,performance,non-fonctionnel",15,Performance,Unitaire,Non-Fonctionnel
+TC-UT-CHG-01,Haute,,UT-CHG - Unitaire - Changements (Régression) — Exécution des tests après une modification","1. Modifier une fonction (ex: corriger un bug dans `isRoomAvailable`).
+2. Relancer l'intégralité de la suite de tests unitaires du projet via le CI/CD.","Aucun test unitaire existant, en dehors de celui lié au bug, ne doit échouer.",Test de Régression,Oui,"unitaire,regression,ci-cd",5,Régression,Unitaire,Changements
+TC-UT-MNT-01,Basse,,UT-MNT - Unitaire - Maintenance — Clarté du code d'une fonction complexe","1. Analyser une fonction complexe via une revue de code (peer review).
+2. Vérifier la présence de commentaires Javadoc/PHPDoc.
+3. Vérifier la complexité cyclomatique avec un linter.","La fonction est jugée lisible, bien documentée et a une complexité cyclomatique < 10.",Analyse Statique,Oui,"unitaire,maintenance,qualite_code",15,Qualité,Unitaire,Maintenance
+"--- NIVEAU: INTEGRATION ---",,,,,,,,,,,
+TC-INT-FCT-01,Haute,,INT-FCT - Intégration - Fonctionnel — L'API de déclaration d'absence enregistre bien en BDD","1. Envoyer une requête `POST /api/absences` avec des données valides.
+2. Interroger directement la BDD pour vérifier que l'enregistrement a été créé avec les bonnes données.","La ressource est créée en BDD et est conforme au payload envoyé.",Test d'API,Oui,"integration,api,database,fonctionnel",15,Déclaration Absence,Intégration,Fonctionnel
+TC-INT-FCT-02,Haute,,INT-FCT - Intégration - Fonctionnel — La validation d'un rattrapage déclenche le service de notification","1. Appeler l'API `POST /api/rattrapages/{id}/validate`.
+2. Vérifier (avec un mock ou un espion) que le service de Notification est bien appelé avec les bons arguments.","L'intégration entre le service de validation et le service de notification est fonctionnelle.",Test des services,Oui,"integration,notification,fonctionnel",20,Validation Rattrapage,Intégration,Fonctionnel
+TC-INT-STR-01,Moyenne,,INT-STR - Intégration - Structurel — Test de contrat d'API entre le Frontend et le Backend","1. Le test du consommateur (Frontend) génère un contrat PACT.
+2. Le test du fournisseur (Backend) vérifie qu'il respecte bien le contrat.","Le fournisseur respecte le contrat, garantissant qu'une modification de l'API qui casserait le frontend sera détectée.",Test de contrat,Oui,"integration,contrat_api,structurel",30,Qualité,Intégration,Structurel
+TC-INT-NF-01,Moyenne,,INT-NF - Intégration - Non-Fonctionnel — Temps de réponse d'un endpoint API complexe","1. Écrire un test qui appelle l'endpoint `GET /api/dashboard` et mesure le temps de réponse.","Le temps de réponse de l'API reste sous le seuil défini (ex: 200ms).",Test de performance API,Oui,"integration,performance,api,non-fonctionnel",15,Performance,Intégration,Non-Fonctionnel
+TC-INT-CHG-01,Haute,,INT-CHG - Intégration - Changements (Régression) — Suite de tests d'API post-déploiement","1. Déployer une nouvelle version de l'API sur l'environnement de Staging.
+2. Lancer automatiquement la collection de tests d'intégration (ex: Postman/Newman).","Tous les tests d'intégration passent, confirmant la non-régression de l'API.",Test de Régression,Oui,"integration,regression,ci-cd",10,Régression,Intégration,Changements
+TC-INT-MNT-01,Basse,,INT-MNT - Intégration - Maintenance — Qualité des logs d'une transaction","1. Déclencher une action qui implique plusieurs services (validation de rattrapage).
+2. Consulter les logs centralisés (ex: Datadog).
+3. Vérifier que la transaction peut être suivie grâce à un ID de corrélation.","Les logs de la transaction sont complets, corrélés et permettent de diagnostiquer un problème.",Test de l'observabilité,Non,"integration,maintenance,logging",20,Qualité,Intégration,Maintenance
+"--- NIVEAU: SYSTEME ---",,,,,,,,,,,
+TC-SYS-FCT-01,Critique,,SYS-FCT - Système - Fonctionnel — (TC-AUTH-01) Connexion avec identifiants valides et invalides,"1. Tenter de se connecter avec un email valide et un mdp valide.
+2. Tenter avec un email invalide et mdp valide.
+3. Tenter avec un email valide et mdp invalide.","1. Connexion réussie, redirection vers le tableau de bord.
+2. Message d'erreur 'Identifiants invalides'.
+3. Message d'erreur 'Identifiants invalides'.",Partition d’équivalence,Oui,"systeme,authentification,fonctionnel",15,Authentification,Système,Fonctionnel
+TC-SYS-FCT-02,Haute,,SYS-FCT - Système - Fonctionnel — (TC-AUTH-02) Test du champ 'Mot de passe'","1. Créer un compte avec un mdp de 7 car.
+2. Créer un compte avec un mdp de 8 car.
+3. Créer un compte avec un mdp de 9 car.","1. Échec, message 'Le mot de passe doit contenir au moins 8 caractères'.
+2. Succès.
+3. Succès.",Analyse des valeurs limites,Oui,"systeme,authentification,fonctionnel",15,Authentification,Système,Fonctionnel
+TC-SYS-FCT-03,Critique,,SYS-FCT - Système - Fonctionnel — (TC-ABS-03) Scénario utilisateur : Déclarer une absence justifiée","1. Se connecter en tant qu'enseignant.
+2. Naviguer vers 'Déclarer une absence'.
+3. Remplir le formulaire et uploader un justificatif.
+4. Soumettre.","Le système confirme la déclaration, l'absence apparaît dans l'historique.",Test des cas d’utilisation,Oui,"systeme,e2e,fonctionnel",30,Déclaration Absence,Système,Fonctionnel
+TC-SYS-FCT-04,Haute,,SYS-FCT - Système - Fonctionnel — (TC-ABS-01) Cycle de vie d'une demande de rattrapage","1. (Déclarée) Un enseignant déclare une absence.
+2. (Proposition) Il propose un créneau de rattrapage.
+3. (Validation) Le responsable valide la proposition.","1. L'absence passe au statut DÉCLARÉE.
+2. Le statut passe à PROPOSÉE.
+3. Le statut passe à VALIDÉE, les étudiants sont notifiés.",Test de Transition d’état,Oui,"systeme,e2e,fonctionnel",25,Validation Rattrapage,Système,Fonctionnel
+TC-SYS-FCT-05,Haute,,SYS-FCT - Système - Fonctionnel — (TC-ABS-02) Validation d'un créneau de rattrapage","Tester les combinaisons :
+1. Salle dispo=OUI, Enseignant dispo=OUI.
+2. Salle dispo=NON, Enseignant dispo=OUI.","1. Proposition de créneau possible.
+2. Créneau non proposé.",Test par table de décision,Partiellement,"systeme,validation_metier,fonctionnel",20,Gestion Salles,Système,Fonctionnel
+TC-SYS-STR-01,Moyenne,,SYS-STR - Système - Structurel — Test de Failover de la base de données","1. Lancer l'application en mode cluster.
+2. Simuler une panne du nœud principal de la base de données.
+3. Continuer à utiliser l'application.","Le système doit basculer sur le nœud secondaire sans interruption de service visible.",Test d'infrastructure,Non,"systeme,haute_disponibilite,structurel",120,Infrastructure,Système,Structurel
+TC-SYS-NF-01,Haute,,SYS-NF - Système - Non-Fonctionnel — (TC-NF-PERF-01) Test de charge","1. Simuler la connexion et la consultation du tableau de bord par 100 utilisateurs simultanément.","Le temps de réponse moyen reste inférieur à 2s et le taux d'erreur est de 0%.",Test de charge,Oui,"systeme,performance,non-fonctionnel",180,Performance,Système,Non-Fonctionnel
+TC-SYS-NF-02,Critique,,SYS-NF - Système - Non-Fonctionnel — (TC-NF-SEC-01) Contrôle d'accès aux rôles","1. Se connecter en tant qu'étudiant.
+2. Tenter d'accéder à l'URL d'administration de validation des rattrapages.","L'accès est refusé avec une erreur 403 Forbidden.",Test de sécurité,Oui,"systeme,securite,non-fonctionnel",30,Sécurité,Système,Non-Fonctionnel
+TC-SYS-NF-03,Moyenne,,SYS-NF - Système - Non-Fonctionnel — (TC-NF-COMP-01) Compatibilité navigateurs et mobiles","1. Exécuter le scénario TC-ABS-03 sur Chrome, Firefox, et Safari.
+2. Exécuter le même scénario en simulant un affichage mobile.","L'affichage est correct et toutes les fonctionnalités sont opérationnelles sur chaque plateforme.",Test de compatibilité,Partiellement,"systeme,compatibilite,non-fonctionnel",60,Compatibilité,Système,Non-Fonctionnel
+TC-SYS-CHG-01,Critique,,SYS-CHG - Système - Changements (Régression) — Validation du 'Smoke Test' automatisé","1. Après chaque déploiement sur Staging, lancer la suite de tests automatisés 'Smoke Test' qui couvre les parcours critiques (connexion, affichage tableau de bord).","La suite de tests doit passer à 100%. Si elle échoue, le build est rejeté.",Test de Régression,Oui,"systeme,regression,smoke_test",15,Régression,Système,Changements
+TC-SYS-MNT-01,Moyenne,,SYS-MNT - Système - Maintenance — Procédure de sauvegarde et restauration","1. Effectuer une sauvegarde complète de la base de données.
+2. Simuler un incident (supprimer une table).
+3. Suivre la documentation pour restaurer la sauvegarde.","La restauration réussit dans le temps imparti et les données sont intègres.",Test de procédure,Non,"systeme,maintenance,reprise_activite",240,Infrastructure,Système,Maintenance
+TC-SYS-MNT-02,Moyenne,,SYS-MNT - Système - Maintenance — Test basé sur l'expérience (Exploratoire)","1. Le testeur navigue librement sur le tableau de bord, essayant des actions non scriptées pour 'casser' le système ou trouver des bugs d'ergonomie inattendus.","Aucun bug bloquant ou majeur n'est découvert.",Test exploratoire,Non,"systeme,maintenance,exploratoire",45,Ergonomie,Système,Maintenance
+TC-SYS-MNT-03,Moyenne,,SYS-MNT - Système - Maintenance — Test basé sur l'expérience (Error Guessing)","1. Le testeur se concentre sur des zones à risque : gestion des fuseaux horaires, upload de fichiers avec des noms de fichiers complexes.","Le système gère correctement les cas complexes avec des messages d'erreur clairs.",Classification des défauts (Error Guessing),Non,"systeme,maintenance,cas_particuliers",30,Robustesse,Système,Maintenance
+"--- NIVEAU: ACCEPTATION ---",,,,,,,,,,,
+TC-AT-FCT-01,Critique,,AT-FCT - Acceptation - Fonctionnel — L'enseignant valide le flux de déclaration","1. Donner à un vrai enseignant la tâche : 'Vous êtes absent demain, veuillez l'indiquer dans le système'.
+2. Observer l'utilisateur sans l'aider.","L'enseignant réussit la tâche et confirme que le processus correspond à ses besoins.",Test d'acceptation utilisateur (UAT),Non,"acceptation,uat,fonctionnel",45,UAT Enseignant,Acceptation,Fonctionnel
+TC-AT-FCT-02,Critique,,AT-FCT - Acceptation - Fonctionnel — Le responsable valide le flux de gestion","1. Donner à un vrai responsable la tâche : 'Un enseignant a proposé un rattrapage, veuillez le valider'.","Le responsable juge l'interface de validation claire et efficace.",Test d'acceptation utilisateur (UAT),Non,"acceptation,uat,fonctionnel",30,UAT Responsable,Acceptation,Fonctionnel
+TC-AT-FCT-03,Critique,,AT-FCT - Acceptation - Fonctionnel — L'étudiant consulte son emploi du temps mis à jour","1. L'étudiant se connecte après la validation d'un rattrapage.
+2. Il vérifie son emploi du temps.","L'étudiant confirme voir le cours annulé et le nouveau créneau de rattrapage.",Test d'acceptation utilisateur (UAT),Non,"acceptation,uat,fonctionnel",15,UAT Étudiant,Acceptation,Fonctionnel
+TC-AT-STR-01,Basse,,AT-STR - Acceptation - Structurel — L'application s'intègre-t-elle au processus de l'établissement ?","1. Présenter le flux complet de l'application au comité de pilotage.
+2. Vérifier que le workflow digital correspond et améliore le processus métier existant.","Le comité de pilotage valide que l'outil s'intègre correctement dans la structure organisationnelle.",Revue de processus,Non,"acceptation,strategie,structurel",90,Stratégie,Acceptation,Structurel
+TC-AT-NF-01,Moyenne,,AT-NF - Acceptation - Non-Fonctionnel — Perception de la réactivité et de l'ergonomie","1. Demander à un panel d'utilisateurs de naviguer sur l'application.
+2. Leur poser des questions via un questionnaire : 'L'application vous semble-t-elle rapide ?'","Plus de 80% des utilisateurs jugent l'application 'réactive' et 'facile à utiliser'.",Sondage utilisateur,Non,"acceptation,ergonomie,non-fonctionnel",60,Ergonomie,Acceptation,Non-Fonctionnel
+TC-AT-NF-02,Moyenne,,AT-NF - Acceptation - Non-Fonctionnel — Test d'accessibilité (WCAG)","1. Utiliser un outil (ex: Lighthouse, Axe) pour scanner les pages principales.
+2. Vérifier les contrastes de couleur, la présence de textes alternatifs pour les images, la navigation au clavier.","Le rapport d'accessibilité n'indique aucune erreur critique.",Test d'accessibilité,Partiellement,"acceptation,accessibilite,non-fonctionnel",45,Accessibilité,Acceptation,Non-Fonctionnel
+TC-AT-CHG-01,Haute,,AT-CHG - Acceptation - Changements (Régression) — Vérification post-mise en production","1. Une semaine après le déploiement d'une nouvelle fonctionnalité majeure, contacter un groupe d'utilisateurs clés.
+2. Leur demander s'ils ont rencontré des problèmes avec les fonctionnalités qu'ils utilisent tous les jours.","Les utilisateurs confirment que leurs habitudes de travail n'ont pas été perturbées.",Feedback Utilisateur,Non,"acceptation,regression,post_prod",45,Régression,Acceptation,Changements
+TC-AT-CHG-02,Haute,,AT-CHG - Acceptation - Changements (Régression) — Comparaison avant/après mise à jour","1. Avant une mise à jour, exécuter un scénario et prendre des captures d'écran.
+2. Après la mise à jour, ré-exécuter le même scénario.
+3. Comparer les résultats pour détecter des changements inattendus (visuels ou fonctionnels).","Aucune régression n'est détectée entre les deux versions.",Test de comparaison visuelle,Oui,"acceptation,regression,visuel",30,Régression,Acceptation,Changements
+TC-AT-MNT-01,Moyenne,,AT-MNT - Acceptation - Maintenance — Facilité d'administration des utilisateurs","1. Demander à un administrateur (non technique) de réaliser des tâches courantes : créer un nouveau compte enseignant, réinitialiser un mot de passe.","L'administrateur confirme que l'interface d'administration est autonome.",Test d'utilisabilité (Admin),Non,"acceptation,maintenance,administration",30,Administration,Acceptation,Maintenance
+TC-AT-MNT-02,Moyenne,,AT-MNT - Acceptation - Maintenance — Clarté des messages d'erreur pour l'utilisateur","1. Provoquer une erreur attendue (ex: soumettre un formulaire incomplet).
+2. Évaluer le message d'erreur affiché.","Le message est clair, en français, n'expose pas d'information technique et guide l'utilisateur sur la manière de corriger l'erreur.",Revue des messages d'erreur,Non,"acceptation,maintenance,ergonomie",20,Ergonomie,Acceptation,Maintenance
