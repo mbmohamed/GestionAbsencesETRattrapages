@@ -100,7 +100,7 @@ class AppUserDetailsServiceTest {
     void testLoadUserByUsername_UnknownType_Success() {
         // Given
         String email = "user@test.com";
-        User user = new User(); // Base class
+        User user = new TestUser(); // Use concrete subclass
         user.setId(4L);
         user.setEmail(email);
         user.setMotdepass("pass");
@@ -117,6 +117,11 @@ class AppUserDetailsServiceTest {
         assertEquals(email, result.getUsername());
         assertTrue(result.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_USER")));
+    }
+
+    // Concrete subclass for testing
+    static class TestUser extends User {
+        private static final long serialVersionUID = 1L;
     }
 
     @Test

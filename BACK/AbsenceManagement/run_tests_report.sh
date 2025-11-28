@@ -4,7 +4,8 @@ echo " Démarrage de la suite de tests AbsenceManagement..."
 
 # 1. Nettoyer et Lancer les tests
 echo " Exécution de 'mvn clean test'..."
-mvn clean test
+echo " Exécution des tests d'intégration API (MockMvc)..."
+mvn clean test -Dnet.bytebuddy.experimental=true
 
 if [ $? -eq 0 ]; then
     echo " Tous les tests ont réussi:NIIIIIICCCEEEE !!!!!!!"

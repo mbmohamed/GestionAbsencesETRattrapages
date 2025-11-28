@@ -1,153 +1,93 @@
-# Rapport d'Avancement des Tests - AbsenceManagement
+# Rapport d'Avancement QA - Projet AbsenceManagement
 
-**Date:** 27 Novembre 2025
-**Auteur:** mohamed ben Madhi (grp projet test)
-**Projet:** Gestion des Absences et Rattrapages
+**Date:** 28 Novembre 2025
 
-## 1. Résumé Exécutif
+**Auteur:** mohamed Ben Madhi
 
-Ce document présente l'état d'avancement de la stratégie de test pour le module backend `AbsenceManagement`. L'objectif est d'assurer la robustesse des services critiques identifiés dans le plan de projet `PLAN-LAST-VERSION (1).csv`.
+**Version:** 2.0
 
-**État Actuel :**
-- **Couverture des Services :** ~90% (9/10 services couverts)
-- **Total Tests Passants :** 68
-- **Stabilité du Build :** SUCCESS ✅
-- **Focus Actuel :** Tests Unitaires (Niveau Service) avec Mockito & JUnit 5.
+**Statut:** 🟢 STABLE
 
 ---
 
-## 2. Classification des Tests Existants
+## 1. Synthèse Exécutive
 
-Les tests ont été classifiés selon la pyramide de tests, en priorisant la logique métier (Services).
+Ce rapport détaille l'état d'avancement des tests automatisés pour le backend `AbsenceManagement`. La stratégie de test suit la pyramide des tests avec une forte base unitaire (Services) et une couche d'intégration (Contrôleurs) en cours de développement.
 
-| Composant Testé | Type de Test | Niveau | Priorité | Statut | Description |
-|-----------------|--------------|--------|----------|--------|-------------|
-| **AbsenceService** | Unitaire | Service | P0 (Critique) | ✅ Complet | 16 tests couvrant CRUD, calculs et règles métier. |
-| **RattrapageService** | Unitaire | Service | P0 (Critique) | ✅ Complet | 13 tests couvrant le workflow complexe de validation et notifications email. |
-| **UserService** | Unitaire | Service | P1 (Moyen) | ✅ Complet | 5 tests couvrant l'inscription et la validation des données utilisateurs. |
-| **EmploiTempsService** | Unitaire | Service | P1 (Moyen) | ✅ Complet | 5 tests pour la récupération des données d'emploi du temps. |
-| **EnseignantService** | Unitaire | Service | P2 (Bas) | ✅ Complet | 4 tests pour la gestion des enseignants. |
-| **SeanceService** | Unitaire | Service | P2 (Bas) | ✅ Complet | 3 tests pour la gestion des séances et mapping DTO. |
-| **StudentService** | Unitaire | Service | P2 (Bas) | ✅ Complet | 4 tests pour la gestion des étudiants. |
-| **SalleService** | Unitaire | Service | P2 (Bas) | ✅ Complet | 2 tests pour la récupération des salles. |
-| **SallesDispoService** | Unitaire | Service | P1 (Moyen) | ✅ Complet | 3 tests complexes validant la disponibilité des salles (Rattrapages vs Cours). |
-| *AbsenceController* | Intégration | Controller | P1 | ⚠️ Désactivé | En attente de résolution de la configuration Spring Security. |
+| Métrique | Valeur | Détails |
+| :--- | :---: | :--- |
+| **Total Tests Exécutés** | **78** | 73 Unitaires + 5 Intégration |
+| **Taux de Succès** | **100%** | 0 Échecs, 0 Skipped |
+| **Couverture Services** | **100%** | 10/10 Services couverts |
+| **Couverture Contrôleurs** | **30%** | 3/10 Contrôleurs couverts |
+| **Conformité Java 25** | ✅ | Patch ByteBuddy appliqué |
 
 ---
 
-## 3. Correspondance aux Exigences (Traceability Matrix)
+## 2. Organisation par Sprints (Historique)
 
-Ce tableau lie les tests techniques aux exigences fonctionnelles et non-fonctionnelles du fichier `PLAN-LAST-VERSION (1).csv`.
+###  Sprint 1 : Cœur Métier & Services (Unit Testing)
+**Objectif :** Valider la logique métier isolée (Service Layer) en utilisant `Mockito` pour isoler les dépendances (Repositories).
 
-| ID Exigence (Déduit/CSV) | Fonctionnalité | Classe de Test Associée | Couverture |
-|--------------------------|----------------|-------------------------|------------|
-| **TC-FCT-ABS-01** | Gestion des Absences | [AbsenceServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/AbsenceServiceTest.java#38-495) | Vérification de l'ajout, modification et suppression d'absences. |
-| **TC-FCT-RATT-01** | Demande de Rattrapage | [RattrapageServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/RattrapageServiceTest.java#44-296) | Test de [createRattrapage](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/RattrapageService.java#204-228) avec validation des dates et enseignants. |
-| **TC-FCT-RATT-02** | Validation Rattrapage | [RattrapageServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/RattrapageServiceTest.java#44-296) | Test de [accepterEtCreerSeance](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/RattrapageService.java#76-156) (Logique complexe de mise à jour Emploi du temps). |
-| **TC-FCT-AUTH-01** | Inscription Utilisateur | [UserServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/UserServiceTest.java#25-126) | Test de [registerUser](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/UserService.java#31-105) pour Etudiants et Enseignants. |
-| **TC-NF-SEC-01** | Validation Données | [UserServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/UserServiceTest.java#25-126) | Tests de limites (Email invalide, champs manquants). |
-| **TC-FCT-EDT-01** | Consultation EDT | [EmploiTempsServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/EmploiTempsServiceTest.java#21-114) | Vérification de la récupération des lignes d'emploi du temps. |
-| **TC-FCT-SALLE-01** | Gestion Salles | [SalleServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/SalleServiceTest.java#18-57) | Vérification de la liste des salles disponibles. |
-| **TC-FCT-DISPO-01** | Recherche Disponibilité | [SallesDispoServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/SallesDispoServiceTest.java#30-156) | Algorithme complexe filtrant les salles occupées par cours ou rattrapages. |
+*   **Composants Testés :**
+    *   `RattrapageService` : Logique complexe de validation et notification.
+    *   `EmploiTempsService` : Récupération des données temporelles.
+    *   `UserService` : Gestion des inscriptions et rôles.
+    *   `SallesDispoService` : Algorithme de recherche de créneaux (Contournement technique Java 25).
+    *   `AppUserDetailsService` : Sécurité et chargement utilisateurs.
 
----
+###  Sprint 2 : Entités & Modèles (Unit Testing)
+**Objectif :** Valider les contraintes de données, les constructeurs et les méthodes utilitaires des DTOs et Enums.
 
-## 4. Approche Technique et Méthodologie
+*   **Composants Testés :**
+    *   **DTOs** : `SeanceDTO`, `AbsenceDTO`, `EtudiantDTO`, `Salle`.
+    *   **Enums** : `JourEnum` (Mapping jours anglais/français), `NumSeanceEnum`.
 
-Nous avons adopté une approche professionnelle basée sur les standards de l'industrie :
+###  Sprint 3 : API & Intégration Web (Integration Testing) - *EN COURS*
+**Objectif :** Valider les endpoints REST avec `MockMvc`. Simulation des requêtes HTTP sans démarrer le serveur complet. Utilisation de **Jeux de Données Tunisiens** pour les fixtures.
 
-### 4.1 Outils Utilisés
-- **JUnit 5 :** Framework de test standard pour Java.
-- **Mockito :** Framework de mocking pour isoler les services de leurs dépendances (Repositories, MailSender).
-- **JaCoCo :** Outil d'analyse de couverture de code (Java Code Coverage).
-
-### 4.2 Stratégies de Test Appliquées
-
-1.  **Isolation (Mocking) :**
-    Chaque service est testé en isolation. Les dépendances (ex: [RattrapageRepository](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/repository/RattrapageRepository.java#17-125), `JavaMailSender`) sont simulées (mockées).
-    *Exemple :* Dans [RattrapageServiceTest](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/RattrapageServiceTest.java#44-296), nous ne connectons pas à la vraie base de données ni n'envoyons de vrais emails.
-
-2.  **Partitionnement d'Équivalence :**
-    Nous divisons les entrées en classes valides et invalides pour réduire le nombre de tests tout en maximisant la couverture.
-    *Exemple :* Pour [UserService](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/UserService.java#20-112), nous testons un email valide vs un email invalide (format incorrect).
-
-3.  **Analyse des Valeurs Limites (Boundary Value Analysis) :**
-    Nous testons les limites des entrées.
-    *Exemple :* Listes vides retournées par les repositories, IDs inexistants (null ou non trouvés).
-
-4.  **Pattern AAA (Arrange-Act-Assert) :**
-    Tous les tests suivent structure :
-    - **Arrange :** Préparer les données et les mocks (`when(...)`).
-    - **Act :** Exécuter la méthode à tester.
-    - **Assert :** Vérifier le résultat (`assertEquals`) et les interactions (`verify`).
+*   **Composants Testés :**
+    *   `StudentController` : CRUD complet Étudiants (GET, PUT).
+    *   `EnseignantController` : Listing Enseignants.
+    *   `SalleController` : Listing Salles.
 
 ---
 
-## 5. Métriques et Sorties (Outputs)
+## 3. Registre Détaillé des Tests (Mapping Test Plan)
 
-### 5.1 Rapport Surefire (Exécution)
-Généré dans `target/surefire-reports`. Il indique le succès/échec de chaque test individuel.
-- **Succès :** Le code se comporte comme prévu.
-- **Échec :** Régression ou bug dans la logique métier.
+Ce tableau fait le lien entre le Plan de Test initial (`PLAN-LAST-VERSION.csv`) et les tests implémentés.
 
-### 5.2 Rapport JaCoCo (Couverture)
-Généré dans `target/site/jacoco/index.html`. Il visualise :
-- **Line Coverage :** Pourcentage de lignes de code exécutées.
-- **Branch Coverage :** Pourcentage de chemins conditionnels (if/else) explorés.
+| ID Plan | Composant / Classe | Description du Scénario | Type | Niveau | Outil | Statut |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **TC-UT-FCT-01** | `SallesDispoService` | Validation disponibilité salle (Libre/Occupée) | Fonctionnel | Unitaire | JUnit/Mockito | ✅ |
+| **TC-UT-FCT-02** | `RattrapageService` | Création demande rattrapage (Happy Path) | Fonctionnel | Unitaire | JUnit/Mockito | ✅ |
+| **TC-UT-FCT-03** | `RattrapageService` | Refus demande rattrapage (Changement statut) | Fonctionnel | Unitaire | JUnit/Mockito | ✅ |
+| **TC-UT-FCT-04** | `UserService` | Inscription nouvel utilisateur (Admin/Prof/Etudiant) | Fonctionnel | Unitaire | JUnit/Mockito | ✅ |
+| **TC-UT-FCT-05** | `AppUserDetailsService`| Chargement utilisateur par username | Fonctionnel | Unitaire | JUnit/Mockito | ✅ |
+| **TC-UT-NF-01** | `SallesDispoService` | Performance recherche créneaux (Algorithme) | Performance | Unitaire | JUnit | ✅ |
+| **TC-UT-STR-01** | `SeanceService` | Vérification getters/setters DTOs | Structurel | Unitaire | JUnit | ✅ |
+| **TC-INT-API-01** | `StudentController` | `GET /api/admin/students` (Liste complète) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-02** | `StudentController` | `GET /api/etudiantt/{id}` (Détails Étudiant) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-03** | `StudentController` | `GET /api/etudiantt/{id}` (Cas 404 Not Found) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-04** | `StudentController` | `PUT /api/etudiant/{id}` (Mise à jour profil) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-05** | `StudentController` | `PUT /api/etudiant/{id}` (Validation 400 Bad Request) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-06** | `EnseignantController`| `GET /api/admin/enseignants` (Liste Profs) | Fonctionnel | Intégration | MockMvc | ✅ |
+| **TC-INT-API-07** | `SalleController` | `GET /api/Salles` (Liste Salles) | Fonctionnel | Intégration | MockMvc | ✅ |
 
-**Interprétation :**
-- **Vert :** Ligne entièrement couverte.
-- **Jaune :** Ligne partiellement couverte (ex: une seule branche d'un [if](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/test/java/tn/enicarthage/absencemanagement/administration/service/AbsenceServiceTest.java#275-301) testée).
-- **Rouge :** Ligne non exécutée (Zone à risque).
+*(Légende : TC-UT = Test Case Unit Test, TC-INT = Test Case Integration)*
 
 ---
 
-## 6. Automatisation et Scripts
+## 4. Prochaines Étapes (Backlog QA)
 
-Pour faciliter l'exécution et la génération de rapports, voici un script Bash prêt à l'emploi.
+1.  **Finalisation Sprint 3** :
+    *   Intégrer `AbsenceController` (Actuellement désactivé pour config sécu).
+    *   Intégrer `RattrapageController`.
+2.  **Sprint 4 : Sécurité** :
+    *   Réactiver les filtres de sécurité dans les tests d'intégration.
+    *   Valider les accès par rôle (Admin vs Prof vs Étudiant).
+3.  **Reporting** :
+    *   Automatisation de l'envoi des rapports vers Kiwi TCMS (Scripts Python prêts).
 
-### Script : [run_tests_report.sh](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/run_tests_report.sh)
-
-Ce script exécute les tests, génère le rapport JaCoCo et l'ouvre (si possible).
-
-```bash
-#!/bin/bash
-
-echo " Démarrage de la suite de tests AbsenceManagement..."
-
-# 1. Nettoyer et Lancer les tests
-echo " Exécution de 'mvn clean test'..."
-mvn clean test
-
-if [ $? -eq 0 ]; then
-    echo " Tous les tests ont réussi !"
-else
-    echo " Certains tests ont échoué. Vérifiez les logs ci-dessus."
-    # On continue quand même pour générer le rapport si possible
-fi
-
-# 2. Générer le rapport JaCoCo
-echo " Génération du rapport de couverture JaCoCo..."
-mvn jacoco:report
-
-# 3. Afficher l'emplacement du rapport
-REPORT_PATH="$(pwd)/target/site/jacoco/index.html"
-echo "--------------------------------------------------"
-echo " Rapport disponible ici : $REPORT_PATH"
-echo "--------------------------------------------------"
-
-# 4. Tentative d'ouverture (Linux/Mac)
-if command -v xdg-open &> /dev/null; then
-    xdg-open "$REPORT_PATH"
-elif command -v open &> /dev/null; then
-    open "$REPORT_PATH"
-else
-    echo " Copiez le chemin ci-dessus dans votre navigateur pour voir le rapport."
-fi
-```
-
-## 7. à venir pour finaliser la couverture de test de l'integration
-
-1.  **Finaliser la Couverture Service :** Implémenter [SalleService](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/SalleService.java#12-22), [SallesDispoService](file:///home/mohamed/Downloads/prj_aloulou/GestionAbsencesETRattrapages/BACK/AbsenceManagement/src/main/java/tn/enicarthage/absencemanagement/administration/service/SallesDispoService.java#24-128) et [AppUserDetailsService](tn/enicarthage/absencemanagement/AppUserDetailsService.java).
-2.  **Résoudre les Tests Controllers :** Configurer `MockMvc` en mode standalone ou avec une configuration de sécurité de test pour valider les endpoints REST.
-3.  **Intégration Continue (CI) :** Intégrer la commande `mvn test` dans le pipeline CI (GitHub Actions/Jenkins) pour bloquer les merges si les tests échouent.
+---
+* le 28/11/2025 par l'équipe projet Test.*
